@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secret Santa · Organizer</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a1428">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%85%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Jost:wght@400;500;600&family=Yellowtail&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="admin">
+  <main>
+    <header class="title">
+      <h1 id="eventName">Secret Santa</h1>
+      <div class="neon">elf headquarters</div>
+    </header>
+
+    <!-- ===== login ===== -->
+    <section class="card hidden" id="loginCard">
+      <form id="loginForm">
+        <div class="error" id="loginErr" role="alert"></div>
+        <div class="ok-box hidden" id="loginOk" role="status"></div>
+        <label class="field"><span>Organizer password</span>
+          <span class="pw-wrap"><input type="password" id="pw" autocomplete="current-password" required>
+            <button class="eye" type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button></span>
+        </label>
+        <button class="btn wide">Log in</button>
+        <p class="center" style="margin:16px 0 0"><button class="btn ghost" id="forgot" type="button">Forgot password?</button></p>
+      </form>
+    </section>
+
+    <!-- ===== organizer area ===== -->
+    <div class="hidden" id="dash">
+      <nav class="tabs" aria-label="Organizer pages">
+        <a href="#home" data-tab="home"><span aria-hidden="true">🏠</span>Home</a>
+        <a href="#people" data-tab="people"><span aria-hidden="true">👥</span>People</a>
+        <a href="#settings" data-tab="settings"><span aria-hidden="true">⚙️</span>Settings</a>
+        <a href="#email" data-tab="email"><span aria-hidden="true">✉️</span>Email</a>
+        <a href="#account" data-tab="account"><span aria-hidden="true">🔑</span>Account</a>
+      </nav>
+
+      <section class="card">
+        <div class="error" id="err" role="alert"></div>
+        <p class="sending hidden" id="sending">✉ Emails are going out… this page updates by itself.</p>
+
+        <!-- Home -->
+        <div class="page" data-page="home">
+          <h2 class="page-title">Home</h2>
+          <p class="summary" id="summary"></p>
+          <ol class="steps" id="steps"></ol>
+
+          <div class="share">
+            <span>Link to share with the group</span>
+            <div class="row"><input type="text" id="shareLink" readonly aria-label="Share link"><button class="btn ghost" id="copyLink" type="button">Copy link</button></div>
+          </div>
+
+          <div class="panel hidden" id="waitPanel">
+            <h3>Waiting on a heads-up</h3>
+            <ul class="waits" id="waits"></ul>
+            <p class="small-note">Tell your group chat so nobody misses the email. You can copy this:</p>
+            <div class="row"><input type="text" id="chatMsg" readonly aria-label="Message for the group chat"><button class="btn ghost" id="copyMsg" type="button">Copy message</button></div>
+          </div>
+
+          <div class="panel" id="drawPanel">
+            <h3 id="drawTitle">Draw names</h3>
+            <p id="drawText"></p>
+            <button class="btn green" id="drawBtn">Draw names &amp; email everyone</button>
+          </div>
+
+          <div class="privacy">
+            <span>🔒</span>
+            <span>You only ever see names and emails here. Who has whom, and who said yes to switching, stay encrypted and are never sent to this page. Whenever the draw changes, everyone gets an email, so you can't tell who switched. You never see who pressed "keep my person" either.</span>
+          </div>
+        </div>
+
+        <!-- People -->
+        <div class="page" data-page="people">
+          <h2 class="page-title">People</h2>
+          <p class="lede" id="peopleLede"></p>
+          <p class="late-off hidden" id="lateOff">Need to add someone after the draw? Turn on <b>Late joiners</b> in <a href="#settings">Settings</a>.</p>
+          <form class="add" id="addForm">
+            <span id="addTitle">Add people</span>
+            <div class="row">
+              <input type="text" id="addNames" placeholder="Names, separated by commas" aria-label="Names to add">
+              <select id="addKind" aria-label="Already in the draw or new">
+                <option value="old">Already in the draw</option>
+                <option value="new">New this year</option>
+              </select>
+              <button class="btn ghost">Add</button>
+            </div>
+            <small id="addHint"></small>
+          </form>
+          <ul class="people" id="people"></ul>
+        </div>
+
+        <!-- Settings -->
+        <div class="page" data-page="settings">
+          <h2 class="page-title">Settings</h2>
+          <form id="eventForm">
+            <div class="setting">
+              <h3>Name and details</h3>
+              <label class="field"><span>Name</span><input type="text" id="evName" maxlength="60" placeholder="Secret Santa"></label>
+              <label class="field"><span>Details</span><input type="text" id="evNote" maxlength="300" placeholder="e.g. Gift swap Dec 23 at Sam's. $50 limit.">
+                <small>Shown on the form and at the bottom of every email.</small></label>
+            </div>
+
+            <div class="setting">
+              <h3>Have you already drawn names?</h3>
+              <details class="hint"><summary>What does this mean?</summary><div>
+                <p><b>Most groups pick "No".</b> Everyone signs up, then the site draws names for you.</p>
+                <p><b>Pick "Yes" if you already drew names</b> (say, from a hat at a family dinner) and someone new wants in. The form asks everyone who they got, and whether they want to <b>reroll</b>:</p>
+                <ul>
+                  <li><b>Reroll = yes:</b> "Put me back in the hat. I'm happy to get someone new."</li>
+                  <li><b>Reroll = no:</b> "I'm keeping my person." Good if they already bought a gift.</li>
+                </ul>
+                <p>When you press the button, everyone who said yes goes back in the hat with the new person, and they're all drawn again. Everyone who said no keeps who they have.</p>
+              </div></details>
+              <fieldset class="modes" id="modeSet">
+                <label><input type="radio" name="mode" value="fresh"> <b>No, the site draws the names</b></label>
+                <label><input type="radio" name="mode" value="existing"> <b>Yes, we already drew. We're adding someone new</b><br><small>People can choose to reroll if they want.</small></label>
+                <small id="modeLock"></small>
+              </fieldset>
+            </div>
+
+            <div class="setting" id="joinBlock">
+              <h3>How do people get on the list?</h3>
+              <details class="hint"><summary>What does this mean?</summary><div>
+                <p><b>You type the names</b> on the People page, and each person picks theirs from a list. Best when you know exactly who's playing.</p>
+                <p><b>Everyone types their own name.</b> Just send the link; nobody needs to be added first. Best when you don't have a full list, like a party or an office. When everyone's in, press <b>Draw names</b> on Home. You can still remove anyone on the People page.</p>
+              </div></details>
+              <fieldset class="modes">
+                <label><input type="radio" name="join" value="list"> <b>I'll type everyone's names</b></label>
+                <label><input type="radio" name="join" value="open"> <b>Everyone types their own name</b></label>
+              </fieldset>
+            </div>
+
+            <div class="setting">
+              <h3>Can people join after names are drawn?</h3>
+              <details class="hint"><summary>What does this mean?</summary><div>
+                <p>Sometimes someone asks to join after everyone already has their person. To fit them in, someone has to give them a gift, and they need a person to buy for.</p>
+                <p><b>Example:</b> Ava has Ben. Sam joins late, and the site picks Ava. Now <b>Ava buys for Sam</b>, and <b>Sam buys for Ben</b>. Only Ava's person changes. Everyone else stays the same.</p>
+                <ul>
+                  <li><b>Switch someone who offered:</b> the form asks everyone, "If someone joins late, are you okay getting a new person?" The site only picks from people who said yes. Turn this on <b>before</b> people sign up.</li>
+                  <li><b>Switch someone at random:</b> the site picks anyone.</li>
+                  <li><b>Redraw everyone:</b> names are drawn again from scratch with the new person in.</li>
+                </ul>
+                <p>Everyone gets an email when this happens, so nobody can tell who switched.</p>
+              </div></details>
+              <fieldset class="modes">
+                <label><input type="radio" name="late" value="off"> <b>No</b></label>
+                <label><input type="radio" name="late" value="volunteer"> <b id="volLabel">Yes, switch someone who offered</b></label>
+                <label><input type="radio" name="late" value="random"> <b>Yes, switch someone at random</b></label>
+                <label><input type="radio" name="late" value="redraw"> <b>Yes, redraw everyone</b></label>
+              </fieldset>
+            </div>
+            <div class="setting">
+              <h3>How much warning before anyone switches?</h3>
+              <details class="hint"><summary>What does this mean?</summary><div>
+                <p>Someone might say "sure, switch me", then go buy their gift. A warning makes sure nobody gets switched after they've already bought one.</p>
+                <p>When someone new joins (or before you mix in new people), everyone who could be switched gets an email with a button: <b>"I already bought my gift, keep my person."</b> When the time is up, the switch happens only among people who didn't press it. Then everyone gets an email with who they have.</p>
+                <p>You get an email too, so you can tell the group chat to check their email. Nobody sees who pressed the button, not even you.</p>
+              </div></details>
+              <fieldset class="modes">
+                <label><input type="radio" name="notice" value="0"> <b>No warning, switch right away</b></label>
+                <label><input type="radio" name="notice" value="12"> <b>12 hours</b></label>
+                <label><input type="radio" name="notice" value="24"> <b>24 hours</b> <small>(recommended)</small></label>
+                <label><input type="radio" name="notice" value="48"> <b>48 hours</b></label>
+              </fieldset>
+            </div>
+            <button class="btn">Save settings</button>
+          </form>
+
+          <div class="setting" style="margin-top:28px">
+            <h3>Who can't draw who</h3>
+            <details class="hint"><summary>What does this mean?</summary><div>
+              <p>Pick two people who should never get each other, like two people who don't know each other yet, a couple, or siblings. It works both ways: neither can draw the other.</p>
+              <p>Everyone's email will mention that you set some rules, but not who they're about.</p>
+            </div></details>
+            <ul class="rules" id="rules"></ul>
+            <form class="row" id="ruleForm">
+              <select id="ruleA" aria-label="First person"></select>
+              <span class="and">can't draw</span>
+              <select id="ruleB" aria-label="Second person"></select>
+              <button class="btn ghost">Add rule</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="page" data-page="email">
+          <h2 class="page-title">Email</h2>
+          <p id="mailText"></p>
+          <details id="mailHow">
+            <summary>How to get a key (free, about 10 minutes)</summary>
+            <ol>
+              <li>Sign up at <a href="https://resend.com" target="_blank" rel="noopener">resend.com</a>.</li>
+              <li>Go to <b>Domains</b> → <b>Add Domain</b> and type your domain. Add the DNS records it shows where your domain is managed (Cloudflare can do it in one click), then press <b>Verify</b>.</li>
+              <li>Go to <b>API Keys</b> → <b>Create API Key</b> with sending access, and paste it below. It starts with <code>re_</code>.</li>
+              <li>For the sender, use any address on that domain, like <code>Secret Santa &lt;santa@yourdomain.com&gt;</code>.</li>
+            </ol>
+            <p>No domain? The sender <code>onboarding@resend.dev</code> works without one, but only sends to the email you signed up to Resend with. That's enough for a test.</p>
+          </details>
+          <form id="mailForm">
+            <label class="field"><span>Resend API key</span>
+              <span class="pw-wrap"><input type="password" id="mailKey" autocomplete="off" placeholder="re_…">
+                <button class="eye" type="button" aria-label="Show key" title="Show key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button></span>
+            </label>
+            <label class="field"><span>Sender</span><input type="text" id="mailFrom" placeholder="Secret Santa <santa@yourdomain.com>"></label>
+            <div class="row"><button class="btn">Save email settings</button><button class="btn ghost hidden" id="clearKey" type="button">Remove key</button></div>
+          </form>
+          <div class="panel" style="margin-top:22px">
+            <h3>Send a test</h3>
+            <p>Check that emails arrive, and aren't in spam.</p>
+            <form class="row" id="testForm">
+              <input type="email" id="testTo" placeholder="your email" aria-label="Send the test to">
+              <button class="btn ghost">Send test</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Account -->
+        <div class="page" data-page="account">
+          <h2 class="page-title">Account</h2>
+          <div class="ok-box hidden" id="tempNote">You logged in with a temporary password. Pick a new one below so you can log in next time.</div>
+          <form id="orgForm">
+            <label class="field"><span>Your email</span><input type="email" id="orgEmail" placeholder="you@example.com">
+              <small>Where "Forgot password?" sends a temporary password. Only used for that.</small></label>
+            <button class="btn ghost">Save my email</button>
+          </form>
+          <form id="pwForm" style="margin-top:24px">
+            <label class="field"><span>New password</span>
+              <span class="pw-wrap"><input type="password" id="newPw" autocomplete="new-password" minlength="8">
+                <button class="eye" type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button></span>
+              <small id="pwHint"></small></label>
+            <button class="btn ghost">Change password</button>
+          </form>
+          <div class="panel danger" style="margin-top:26px">
+            <h3>Start a new Secret Santa</h3>
+            <p>For next year: keeps the names and your settings, clears every answer, email and the draw. Everyone fills in the form again.</p>
+            <button class="btn ghost" id="newRound" type="button">Start over</button>
+          </div>
+          <p class="center" style="margin:24px 0 0"><button class="btn ghost" id="logout" type="button">Log out</button></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="/decor.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secret Santa</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a1428">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Jost:wght@400;500;600&family=Yellowtail&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header class="title">
+      <h1 id="eventName">Secret Santa</h1>
+      <div class="neon" id="neon">welcome, everyone!</div>
+    </header>
+
+    <section class="card" id="formCard">
+      <p class="intro" id="intro">It's Secret Santa time! Pick your name and add your email.</p>
+      <p class="details hidden" id="details"></p>
+      <div class="divider">✦ ❦ ✦</div>
+      <div class="error" id="err" role="alert"></div>
+
+      <form id="form" novalidate>
+        <label class="field">
+          <span>Who are you?</span>
+          <select id="name" required><option value="">Choose your name…</option></select>
+          <input type="text" id="nameText" class="hidden" maxlength="40" autocomplete="name" placeholder="First name (and last initial if there are two of you)">
+        </label>
+
+        <label class="field" id="recipientField">
+          <span>Who did you get?</span>
+          <select id="recipient" required disabled><option value="">Pick your name first</option></select>
+          <small id="recipientHint">Only you will ever see this. Not even the organizer.</small>
+        </label>
+
+        <label class="field">
+          <span>Your email</span>
+          <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+          <small>This is where we'll email you your Secret Santa person, so double-check it.</small>
+        </label>
+
+        <fieldset id="rerollSet">
+          <legend id="rerollLegend">Down to reroll?</legend>
+          <p class="blurb" id="blurb"></p>
+          <div class="gifts two">
+            <label class="gift"><input type="radio" name="reroll" value="yes"><span>
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="8" y="8" width="32" height="32" rx="7"/><circle cx="17" cy="17" r="2.6" fill="currentColor"/><circle cx="24" cy="24" r="2.6" fill="currentColor"/><circle cx="31" cy="31" r="2.6" fill="currentColor"/></svg>
+              <b id="yesLabel">Yes, I'm down</b></span></label>
+            <label class="gift"><input type="radio" name="reroll" value="no"><span>
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M8 20h32v22H8zM6 13h36v7H6z" fill="currentColor" fill-opacity=".25"/><path d="M24 13v29M24 13c-4-8-14-7-10-1 2 2 6 1 10 1zm0 0c4-8 14-7 10-1-2 2-6 1-10 1z"/></svg>
+              <b>No, keep my person</b></span></label>
+          </div>
+        </fieldset>
+
+        <button class="btn wide" type="submit">Review my answers →</button>
+      </form>
+    </section>
+
+    <section class="card hidden" id="reviewCard">
+      <h2 class="review-title">Look good?</h2>
+      <p class="muted center" style="margin:0 0 18px">Check everything once more. You can't change it after you send it.</p>
+      <div class="error" id="err2" role="alert"></div>
+      <dl class="review" id="review"></dl>
+      <button class="btn wide" id="submit" type="button">Yes, send it to the North Pole ✦</button>
+      <p class="center" style="margin:14px 0 0"><button class="btn ghost" id="edit" type="button">← Go back and fix something</button></p>
+    </section>
+
+    <section class="card done hidden center" id="doneCard">
+      <div class="seal"><svg viewBox="0 0 48 48" fill="none" stroke="#f6e27a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/></svg></div>
+      <h2 id="doneTitle">You're on the list!</h2>
+      <p id="doneText">Check your inbox for a quick "got it" email. Once everyone's answered, you'll get one more email with your Secret Santa person.</p>
+      <p class="muted" style="font-size:16px">Shh. Keep it secret. 🎄</p>
+    </section>
+
+    <section class="card center hidden" id="msgCard">
+      <p class="intro" style="text-align:left" id="msgText"></p>
+    </section>
+
+    <p class="footer-note">Answers are stored encrypted. Nobody, including the organizer, sees who has whom.</p>
+  </main>
+  <script src="/decor.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

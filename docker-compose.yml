@@ -1,0 +1,14 @@
+services:
+  santa:
+    build: .
+    container_name: santa
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${HOST_PORT:-3002}:3000"
+    volumes:
+      - santa-data:/app/data
+    mem_limit: 128m
+
+volumes:
+  santa-data:
